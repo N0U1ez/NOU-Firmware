@@ -118,3 +118,4 @@ TFT_eSPI (Bodmer), Arduino-ESP32 (Espressif), NimBLE-Arduino (h2zero), Adafruit 
 IRremoteESP8266 (David Conran and contributors), QRCode (Richard Moore), GNU FreeFont, the Flipper-IRDB
 community, and the designers named on each game's intro screen. Hardware data: LILYGO documentation.
 Developer: **NOU**.
+# NOU-Firmware
