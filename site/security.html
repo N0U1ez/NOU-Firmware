@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<title>Security - NOU Firmware</title>
+<meta name="description" content="How the NOU Firmware website is protected, how to verify a download, and how to report a problem.">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="NOU Firmware, home"><img src="assets/img/logo.svg" alt="" width="76" height="30"><span>Firmware</span></a>
+    <nav aria-label="Main">
+      <a href="./#flash">Install</a>
+      <a href="./#features">Features</a>
+      <a href="./#screens">Screens</a>
+      <a href="./#faq">FAQ</a>
+      <a href="security.html">Security</a>
+      <a href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap article">
+  <h1>Security</h1>
+  <p class="lead muted">A flashing site is trusted with your device, so this one is built to be small, boring and checkable.</p>
+
+  <h2>No site is unhackable</h2>
+  <p>Nobody can honestly promise that. What this site does is remove almost everything an attacker could use: it is a set of static files with no server code, no database, no login, no forms and no user accounts. The remaining risks are the accounts and services behind it, which is why they are listed below.</p>
+
+  <h2>How the site is protected</h2>
+  <ul class="checks">
+    <li><strong>Static files only.</strong> There is nothing to inject into and nothing to log in to.</li>
+    <li><strong>Everything from one origin.</strong> The installer component is built from its published source and served from this site; no scripts, fonts or images come from third parties.</li>
+    <li><strong>Strict Content-Security-Policy</strong> allows scripts only from this site, forbids framing, plugins, forms and base-URL tricks.</li>
+    <li><strong>Hardening headers</strong> where the host allows them: <code>X-Content-Type-Options</code>, <code>Referrer-Policy: no-referrer</code>, <code>Permissions-Policy</code>, cross-origin isolation headers and HSTS.</li>
+    <li><strong>HTTPS only.</strong> Web Serial refuses to work otherwise.</li>
+    <li><strong>No tracking.</strong> No cookies, no analytics, no local storage.</li>
+    <li><strong>Automatic, public builds.</strong> Firmware and site are produced by a GitHub Actions workflow from the public repository, with minimal permissions and pinned tool versions. Every deployment is traceable to a commit.</li>
+    <li><strong>The page script is tiny</strong> and writes page text only with <code>textContent</code>, never as HTML.</li>
+  </ul>
+
+  <h2>Verify a download</h2>
+  <p>The install section shows the SHA-256 of the firmware image and the commit it was built from. To check a downloaded image yourself:</p>
+  <pre><code>sha256sum nou-firmware-*.bin          # Linux
+shasum -a 256 nou-firmware-*.bin      # macOS
+certutil -hashfile file.bin SHA256    # Windows</code></pre>
+  <p>Compare the result with the value on the install section and with the output of the build in the repository's Actions tab. A browser flash cannot be fully independent of the site that serves it, so if you need that assurance, build the firmware yourself from the repository with <code>pio run</code>.</p>
+
+  <h2>What remains outside the site's control</h2>
+  <ul class="crosses">
+    <li>The maintainer's GitHub (and hosting) account. It must use two-factor authentication.</li>
+    <li>The hosting provider and the domain's DNS.</li>
+    <li>Supply-chain risk in build tools. Versions are pinned and updates are reviewed.</li>
+    <li>Your own computer and USB cable.</li>
+  </ul>
+
+  <h2>Report a problem</h2>
+  <p>Please report vulnerabilities privately through the repository's security advisory form: <a href="{{REPO_URL}}/security/advisories/new" target="_blank" rel="noopener noreferrer">report a vulnerability</a>. Do not post exploit details publicly before there is a fix.</p>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>NOU Firmware {{VERSION}} &middot; developed by NOU &middot; not affiliated with LILYGO or Bruce.</p>
+    <p><a href="security.html">Security</a> &middot; <a href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">Source code</a> &middot; No cookies, no analytics, no third-party requests.</p>
+  </div>
+</footer>
+</body>
+</html>

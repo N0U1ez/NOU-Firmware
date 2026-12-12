@@ -1,0 +1,10 @@
+.pio/
+.vscode/
+public/
+vendor-out/
+build-in/
+node_modules/
+tools/hostsim/out/
+__pycache__/
+*.pyc
+.DS_Store

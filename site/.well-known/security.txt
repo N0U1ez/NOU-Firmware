@@ -1,0 +1,4 @@
+Contact: {{REPO_URL}}/security/advisories/new
+Expires: {{SECURITY_EXPIRES}}
+Preferred-Languages: en
+{{CANONICAL_LINE}}

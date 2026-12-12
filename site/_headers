@@ -1,0 +1,20 @@
+# Security headers for hosts that support a _headers file (Cloudflare Pages, Netlify).
+# GitHub Pages ignores this file; the pages carry the same Content-Security-Policy in a <meta> tag.
+/*
+  Content-Security-Policy: {{CSP_HEADER}}
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Permissions-Policy: serial=(self), usb=(self), camera=(), microphone=(), geolocation=(), payment=(), accelerometer=(), gyroscope=(), magnetometer=(), browsing-topics=()
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/firmware/*
+  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: public, max-age=86400
+
+/vendor/*
+  Cache-Control: public, max-age=86400

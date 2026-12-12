@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{CSP}}">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#070b12">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<title>NOU Firmware - install in your browser</title>
+<meta name="description" content="NOU Firmware for the LILYGO T-Embed CC1101 Plus: Wi-Fi and BLE analysis, Sub-GHz receive, NFC, IR, file manager, app store and games. Install it from your browser.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="NOU Firmware">
+<meta property="og:description" content="Open, original firmware for the LILYGO T-Embed CC1101 Plus. Flash it from your browser.">
+<meta property="og:image" content="{{SITE_URL}}assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="module" src="vendor/install-button.js"></script>
+<script src="assets/js/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="./" aria-label="NOU Firmware, home"><img src="assets/img/logo.svg" alt="" width="76" height="30"><span>Firmware</span></a>
+    <nav aria-label="Main">
+      <a href="./#flash">Install</a>
+      <a href="./#features">Features</a>
+      <a href="./#screens">Screens</a>
+      <a href="./#faq">FAQ</a>
+      <a href="security.html">Security</a>
+      <a href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+
+<section class="hero">
+  <div class="wrap">
+    <h1>Firmware for the T-Embed CC1101 Plus.<br><span class="grad">Installed from your browser.</span></h1>
+    <p class="lead">NOU Firmware is an original, open firmware with a clean dark interface: Wi-Fi and Bluetooth analysis, Sub-GHz receive, NFC, infrared, a file manager, an app store, games and more. It is built for legitimate, passive use.</p>
+    <div class="badges" aria-label="Status">
+      <span class="badge">Version {{VERSION}}</span>
+      <span class="badge warn">Experimental pre-release</span>
+      <span class="badge">ESP32-S3 &middot; LILYGO T-Embed CC1101 Plus</span>
+    </div>
+    <div class="cta">
+      <a class="btn primary big" href="#flash">Install now</a>
+      <a class="btn big" href="#features">See what it does</a>
+    </div>
+    <div class="hero-shot"><img src="assets/img/hero.png" width="1200" height="438" alt="Six screens of NOU Firmware: the main menu, the Wi-Fi analyzer, the Sub-GHz frequency viewer, an NFC tag, the App Store and a game."></div>
+    <p class="muted"><small>Pictures are rendered by the project's host simulator from the real firmware code, not photographs of a device.</small></p>
+  </div>
+</section>
+
+<section id="flash" class="section">
+  <div class="wrap">
+    <h2>Install</h2>
+    <p>Plug in the device, press the button, follow the dialog. Nothing is uploaded anywhere: your browser writes the firmware to the device over USB.</p>
+
+    <div class="card flash" id="flash-card">
+      <div class="flash-head">
+        <div>
+          <h3 id="flash-title">NOU Firmware for the T-Embed CC1101 Plus</h3>
+          <p class="muted" id="release-line">Checking the latest build&hellip;</p>
+        </div>
+        <span class="badge warn">Experimental</span>
+      </div>
+
+      <div id="notice-unsupported" class="notice warn" hidden>
+        <p><strong>This browser cannot flash devices.</strong> Installing needs the Web Serial feature, which exists in Chrome and Edge on a desktop computer (Windows, macOS, Linux, ChromeOS). Firefox and Safari do not have it. You can also use the manual method further down.</p>
+      </div>
+      <div id="notice-insecure" class="notice warn" hidden>
+        <p><strong>This page is not in a secure context.</strong> Web Serial only works over HTTPS (or on localhost). Open the address that starts with <code>https://</code>.</p>
+      </div>
+      <div id="notice-nobuild" class="notice" hidden>
+        <p><strong>No firmware build is published on this site yet.</strong> The installer appears here as soon as the automatic build has produced one. Until then you can follow the progress in the project's repository.</p>
+      </div>
+      <div id="notice-noloader" class="notice err" hidden>
+        <p><strong>The installer component did not load.</strong> Reload the page. If it keeps happening, your browser or an extension is blocking the site's own script; use the manual method below.</p>
+      </div>
+
+      <div class="install-area" id="install-area" hidden>
+        <esp-web-install-button manifest="firmware/manifest.json">
+          <button slot="activate" class="btn primary big" type="button">Install NOU Firmware</button>
+          <span slot="unsupported">Use Chrome or Edge on a desktop computer.</span>
+          <span slot="not-allowed">Open this page over HTTPS.</span>
+        </esp-web-install-button>
+      </div>
+
+      <dl class="facts" id="facts" hidden>
+        <dt>Version</dt><dd id="fact-version"></dd>
+        <dt>Size</dt><dd id="fact-size"></dd>
+        <dt>Built</dt><dd id="fact-built"></dd>
+        <dt>Source commit</dt><dd id="fact-commit"></dd>
+        <dt>SHA-256</dt>
+        <dd class="sha"><code id="fact-sha"></code> <button class="btn small" id="copy-sha" type="button">Copy</button></dd>
+      </dl>
+
+      <div class="notice warn">
+        <p><strong>This replaces the firmware on the device</strong> (for example Bruce). Your SD card is not touched. Only flash a device you own. This is a pre-release that has not yet been tested on real hardware, so expect rough edges; going back is always possible by flashing the previous firmware again.</p>
+      </div>
+    </div>
+
+    <div class="cols">
+      <div>
+        <h3>How to install</h3>
+        <ol class="steps">
+          <li>Connect the T-Embed to your computer with a USB-C cable that carries <strong>data</strong> (some cables only charge).</li>
+          <li>Click <strong>Install NOU Firmware</strong> and choose the device's serial port in the browser dialog.</li>
+          <li>If no port is listed: hold the knob (the BOOT button), tap the small RESET button on the back, release the knob, then try again.</li>
+          <li>Choose <strong>Erase device</strong> for a first install (recommended), confirm, and wait until the progress bar finishes. Do not unplug.</li>
+          <li>The device restarts into NOU Firmware. Turn the knob to move, press to select.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Need help?</h3>
+        <details><summary>No port appears in the list</summary>
+          <p>Try another USB cable (it must carry data) and another USB port. Put the device in bootloader mode: hold the knob, tap RESET on the back, release the knob. On Windows, install the driver for the ESP32-S3 USB port if the device does not show up at all.</p></details>
+        <details><summary>The install fails or stops at 0 %</summary>
+          <p>Unplug, replug in bootloader mode (see above) and retry. Close other programs that may be using the serial port (Arduino IDE, serial monitors, other browser tabs).</p></details>
+        <details><summary>Black screen after installing</summary>
+          <p>Wait ten seconds, then unplug and replug the device. Hold the knob while powering on to start in safe mode. If the screen stays dark, flash again with <strong>Erase device</strong> ticked.</p></details>
+        <details><summary>How do I go back to Bruce?</summary>
+          <p>Flash Bruce again with its own installer. Nothing about NOU stays behind except files you created on the SD card.</p></details>
+      </div>
+    </div>
+
+    <details id="manual">
+      <summary>Manual installation (esptool)</summary>
+      <p>For browsers without Web Serial, or if you prefer the command line. Put the device in bootloader mode first.</p>
+      <p id="manual-bin" hidden>Download <a id="bin-link" href="#manual">the firmware image</a> (<code id="manual-file"></code>), then:</p>
+      <pre><code>pip install esptool
+esptool.py --chip esp32s3 --port COM5 write_flash 0x0 nou-firmware-esp32s3.bin</code></pre>
+      <p class="muted">Replace <code>COM5</code> with your port (for example <code>/dev/ttyACM0</code> on Linux) and the file name with the image you downloaded. The image is a complete flash image written at address 0.</p>
+    </details>
+  </div>
+</section>
+
+<section id="features" class="section alt">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p>Everything is reachable from one carousel menu, with themes, LEDs and sound under your control.</p>
+    <ul class="cards">
+      <li><h3>Wireless</h3><p>Wi-Fi channel analyzer, network list and signal graph, passive Bluetooth LE scanner, network tools, saved networks.</p></li>
+      <li><h3>Sub-GHz (receive only)</h3><p>CC1101 frequency viewer, RSSI monitor, spectrum sweep and a receive mode that saves captured pulses as plain-text <code>.sub</code> files. There is no transmit code at all.</p></li>
+      <li><h3>NFC / RFID</h3><p>Tag information (UID, NTAG type, NDEF text and links) and read-only memory dumps for 13.56 MHz tags.</p></li>
+      <li><h3>IR</h3><p>Receiver with history, code viewer, and a browser for Flipper-format <code>.ir</code> remotes that sends a code only when you press it.</p></li>
+      <li><h3>Files and web transfer</h3><p>File manager for the SD card and internal flash, plus a PIN-protected web page to upload and download files from your phone or computer.</p></li>
+      <li><h3>App Store</h3><p>Download remote libraries, themes and data from public GitHub repositories or any https address, straight to the SD card (or flash when there is no card).</p></li>
+      <li><h3>Applications</h3><p>Calculator, stopwatch, timer, clock, notes, QR codes, password generator, dice and coin, flashlight, system information.</p></li>
+      <li><h3>Games</h3><p>Thirteen original games including Snake, Blocks, Breakout, 2048 and Minesweeper. Each intro screen credits the designers of the classic it is based on.</p></li>
+      <li><h3>Made to be yours</h3><p>Four built-in themes, accent colours, custom themes (text files, or the on-device editor), LED modes and colours, start-up delay, screen timeout and shut-down with side-key wake.</p></li>
+      <li><h3>Built to keep running</h3><p>Safe mode after two crashes in a row, a task watchdog, careful power-up sequencing and a settings store that survives corrupt data.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <h2>Built for legitimate use</h2>
+    <div class="cols">
+      <div class="card">
+        <h3>What NOU does</h3>
+        <ul class="checks">
+          <li>Passive Wi-Fi scanning (listens for beacons only)</li>
+          <li>Passive Bluetooth LE observation</li>
+          <li>Sub-GHz <strong>receive</strong> and analysis</li>
+          <li>Read-only NFC; IR sending only on your explicit press</li>
+          <li>Your data stays on the device and your SD card</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>What it deliberately does not do</h3>
+        <ul class="crosses">
+          <li>No Wi-Fi deauthentication or evil portals</li>
+          <li>No jamming, no credential capture</li>
+          <li>No Sub-GHz transmission or signal replay</li>
+          <li>No MIFARE key guessing or card emulation</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="screens" class="section alt">
+  <div class="wrap">
+    <h2>Screens</h2>
+    <p>Rendered at the device's real 320&times;170 resolution by the project's simulator.</p>
+    <div class="gallery">
+      <figure><img src="assets/img/screens/root_wireless.png" width="640" height="340" loading="lazy" alt="The main menu carousel showing the Wireless card with seven items"><figcaption>Main menu</figcaption></figure>
+      <figure><img src="assets/img/screens/wifi_analyzer.png" width="640" height="340" loading="lazy" alt="Wi-Fi analyzer bar chart of channel usage"><figcaption>Wi-Fi analyzer</figcaption></figure>
+      <figure><img src="assets/img/screens/subghz_frequency.png" width="640" height="340" loading="lazy" alt="Sub-GHz frequency viewer at 433.920 megahertz with signal strength graph"><figcaption>Sub-GHz frequency viewer</figcaption></figure>
+      <figure><img src="assets/img/screens/nfc_tag_info.png" width="640" height="340" loading="lazy" alt="NFC tag information for an NTAG215 with its UID and a text record"><figcaption>NFC tag information</figcaption></figure>
+      <figure><img src="assets/img/screens/ir_remote.png" width="640" height="340" loading="lazy" alt="A list of infrared remote buttons"><figcaption>IR remote control</figcaption></figure>
+      <figure><img src="assets/img/screens/files_browser.png" width="640" height="340" loading="lazy" alt="File manager showing the SD card"><figcaption>File manager</figcaption></figure>
+      <figure><img src="assets/img/screens/store_listing.png" width="640" height="340" loading="lazy" alt="App Store listing of an infrared remote repository"><figcaption>App Store</figcaption></figure>
+      <figure><img src="assets/img/screens/web_transfer.png" width="640" height="340" loading="lazy" alt="Web transfer screen with address, PIN and QR code"><figcaption>Web transfer</figcaption></figure>
+      <figure><img src="assets/img/screens/theme_color_picker.png" width="640" height="340" loading="lazy" alt="On-device theme editor colour picker"><figcaption>Theme editor</figcaption></figure>
+      <figure><img src="assets/img/screens/game_blocks.png" width="640" height="340" loading="lazy" alt="The Blocks game"><figcaption>Games</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="faq" class="section">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Is it finished?</summary>
+      <p>No. Version {{VERSION}} is a pre-release. The code compiles cleanly and runs through every screen in a simulator, but it has not been proven on real hardware yet. Treat it as a test build.</p></details>
+    <details><summary>Will it erase Bruce or my SD card?</summary>
+      <p>Installing replaces the firmware on the device, including Bruce. The SD card is never touched by the installer. NOU creates its own files under <code>/NOU</code> on the card.</p></details>
+    <details><summary>Which devices does it support?</summary>
+      <p>Only the LILYGO T-Embed CC1101 Plus. Other boards have different pins; installing it there will not work.</p></details>
+    <details><summary>Can I trust the firmware I flash from this page?</summary>
+      <p>The image is compiled automatically from the public source code, and the page shows its SHA-256 so you can compare it with the build log. See <a href="security.html">Security</a> for how the site is protected and how to verify a download.</p></details>
+    <details><summary>Does this site track me?</summary>
+      <p>No. It sets no cookies, uses no analytics, loads no fonts, scripts or images from other sites, and the installer code is served from this site itself.</p></details>
+    <details><summary>How do I update?</summary>
+      <p>Open this page again and install the new version. Your settings are kept unless you choose <strong>Erase device</strong>.</p></details>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>NOU Firmware {{VERSION}} &middot; developed by NOU &middot; not affiliated with LILYGO or Bruce.</p>
+    <p><a href="security.html">Security</a> &middot; <a href="{{REPO_URL}}" target="_blank" rel="noopener noreferrer">Source code</a> &middot; No cookies, no analytics, no third-party requests.</p>
+  </div>
+</footer>
+</body>
+</html>

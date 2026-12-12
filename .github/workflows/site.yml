@@ -1,0 +1,159 @@
+name: Build firmware and publish the website
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# Least privilege: jobs only read the repository unless they say otherwise.
+permissions:
+  contents: read
+
+concurrency:
+  group: site-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-checks:
+    name: Host checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Compile every firmware source against the host stand-ins
+        run: bash tools/hostsim/syntax_check.sh
+      - name: GitHub listing scanner test
+        run: |
+          g++ -std=gnu++17 -Wall -Wextra -Isrc tools/hostsim/jsontest.cpp -o /tmp/jsontest
+          /tmp/jsontest
+      - name: Website build, security checks and page-script tests
+        run: |
+          python3 -m unittest tools/site/test_site.py -v
+          node tools/site/test_app.js
+
+  firmware:
+    name: Build firmware (PlatformIO)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    # The website is still published (without an installer) while the firmware does not build yet.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ runner.os }}-${{ hashFiles('platformio.ini') }}
+      - name: Install PlatformIO and esptool
+        run: python -m pip install --upgrade "platformio>=6.1,<7" "esptool==4.8.1"
+      - name: Build
+        run: pio run -e nou-tembed
+      - name: Assemble the complete flash image
+        run: |
+          set -euo pipefail
+          B=.pio/build/nou-tembed
+          BOOT_APP0=$(find ~/.platformio/packages -name boot_app0.bin -path '*partitions*' | head -n 1)
+          for f in "$B/bootloader.bin" "$B/partitions.bin" "$B/firmware.bin" "$BOOT_APP0"; do
+            test -f "$f" || { echo "missing build output: $f"; exit 1; }
+          done
+          python -m esptool --chip esp32s3 merge_bin -o nou-merged.bin \
+            0x0 "$B/bootloader.bin" 0x8000 "$B/partitions.bin" 0xe000 "$BOOT_APP0" 0x10000 "$B/firmware.bin"
+          python tools/site/check_image.py nou-merged.bin
+          ls -l nou-merged.bin
+      - uses: actions/upload-artifact@v4
+        with:
+          name: firmware-image
+          path: nou-merged.bin
+          if-no-files-found: error
+          retention-days: 30
+
+  site:
+    name: Assemble website
+    needs: [host-checks, firmware]
+    if: ${{ !cancelled() && needs.host-checks.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: firmware-image
+          path: build-in
+      - name: Bundle the installer component (served from this site, not from a CDN)
+        working-directory: tools/site
+        run: |
+          set -euo pipefail
+          if [ -f package-lock.json ]; then npm ci --ignore-scripts --no-audit --no-fund; else npm install --ignore-scripts --no-audit --no-fund; fi
+          mkdir -p ../../vendor-out
+          npx --no-install esbuild node_modules/esp-web-tools/dist/web/install-button.js \
+            --bundle --format=esm --target=es2020 --minify --legal-comments=linked \
+            --outfile=../../vendor-out/install-button.js
+          cp node_modules/esp-web-tools/LICENSE ../../vendor-out/LICENSE-esp-web-tools.txt
+          ls -l ../../vendor-out
+      - name: Build and check the site
+        run: |
+          set -euo pipefail
+          ARGS=(--out public --repo-url "https://github.com/${GITHUB_REPOSITORY}" --commit "${GITHUB_SHA}" --vendor vendor-out)
+          if [ -n "${SITE_URL:-}" ]; then ARGS+=(--site-url "$SITE_URL"); fi
+          if [ -f build-in/nou-merged.bin ]; then
+            ARGS+=(--firmware build-in/nou-merged.bin)
+            echo "Firmware image found: the installer will be published." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "**No firmware image:** the firmware job failed. The site is published without an installer; open the 'Build firmware' job log for the first error." >> "$GITHUB_STEP_SUMMARY"
+          fi
+          python3 tools/site/build_site.py "${ARGS[@]}"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - name: Is Cloudflare publishing configured?
+        id: cf
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then echo "enabled=true" >> "$GITHUB_OUTPUT"; else echo "enabled=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Publish to Cloudflare Pages (optional)
+        if: ${{ steps.cf.outputs.enabled == 'true' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' }}
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy public --project-name=${{ vars.CF_PAGES_PROJECT || 'nou-firmware' }} --branch=main
+
+  deploy:
+    name: Publish to GitHub Pages
+    needs: site
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && vars.DEPLOY_GITHUB_PAGES != 'false' }}
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
