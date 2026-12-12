@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "description": "Build-time dependencies of the NOU Firmware website. The installer component is bundled into the site; nothing is loaded from npm at run time.",
   "dependencies": {
-    "esp-web-tools": "10.0.1"
+    "esp-web-tools": "10.5.2"
   },
   "devDependencies": {
     "esbuild": "0.21.5"
